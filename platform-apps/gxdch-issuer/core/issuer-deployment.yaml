@@ -69,7 +69,12 @@ spec:
               END';
               ALTER TABLE edc_lease ADD COLUMN IF NOT EXISTS resource_id VARCHAR;
               ALTER TABLE edc_lease ADD COLUMN IF NOT EXISTS resource_kind VARCHAR;
-              UPDATE edc_lease SET resource_id = lease_id WHERE resource_id IS NULL;
+              DO '
+              BEGIN
+                IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = ''edc_lease'' AND column_name = ''lease_id'') THEN
+                  UPDATE edc_lease SET resource_id = lease_id WHERE resource_id IS NULL;
+                END IF;
+              END';
               UPDATE edc_lease SET resource_kind = 'issuance-process' WHERE resource_kind IS NULL;
               ALTER TABLE edc_lease ALTER COLUMN resource_id SET NOT NULL;
               ALTER TABLE edc_lease ALTER COLUMN resource_kind SET NOT NULL;
